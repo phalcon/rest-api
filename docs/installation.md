@@ -26,7 +26,7 @@ hence the `composer install` step. It only needs repeating when `composer.lock` 
 To run on a specific PHP version (default is set in `.env`, supported `8.1`+):
 
 ```bash
-PHP_VERSION=8.1 docker compose up -d --build   # or 8.2 / 8.3 / 8.4
+PHP_VERSION=8.1 docker compose up -d --build   # or 8.2 / 8.3 / 8.4 / 8.5 / 8.6
 ```
 
 ### Choosing the Phalcon version

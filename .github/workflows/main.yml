@@ -258,9 +258,11 @@ jobs:
       - name: "Migrate"
         run: composer migrate
 
+      # The coverage router records the coverage of each request to the
+      # server, because the phpunit process cannot measure this process.
       - name: "Start the application"
         run: |
-          php -S 127.0.0.1:8080 .htrouter.php > storage/logs/server.log 2>&1 &
+          php -S 127.0.0.1:8080 tests/Support/coverage-router.php > storage/logs/server.log 2>&1 &
           for i in $(seq 1 30); do
             code=$(curl -sS -o /dev/null -w '%{http_code}' "${TALON_REST_URL}/sommething" 2>/dev/null || true)
             if [ "$code" != "000" ]; then
@@ -276,11 +278,8 @@ jobs:
       # Runs phpunit over resources/phpunit.xml.dist directly rather than
       # through talon: `talon run all` starts one process per suite, and each
       # would overwrite the others' coverage.xml. One process, all four suites,
-      # one merged report.
-      #
-      # NOTE: the api suite exercises the application in the php -S process
-      # above, which pcov does not instrument - so the controllers read as 0%
-      # covered here despite being tested. See resources/octocov.yml.
+      # one merged report. phpcov then merges the phpunit data with the data
+      # of each request to the php -S server above.
       - name: "Tests with coverage"
         run: composer test-coverage
 
